@@ -20,10 +20,33 @@ int main(int argc, char *argv[])
 	char *text = argv[1];
 	char *delim = "/";
 	char *pattern;
-	if(text[0] == 's')
+	printf("%d", text[strlen(text)-1] == '/' && text[strlen(text)-2] == '/');
+	
+	if(text[0] == '/' || text[strlen(text)-1] == '/' && text[strlen(text)-2] == '/')
+	{
+		printf("Delete\n");
+		text += 1;
+		pattern = strtok(text, delim);
+		printf("%s\n", pattern);
+		regcomp(&regex, pattern, REG_EXTENDED);
+		while(fgets(buffer, sizeof(buffer), txt) != NULL)
+		{
+			while(regexec(&regex, buffer, 1, pmatch, 0) == 0)
+			{
+				printf("Done\n");
+				int start = pmatch[0].rm_so;
+				int len = pmatch[0].rm_eo - start;
+				char *pos = buffer + start;
+				memmove(pos,pos+len,strlen(pos+len) + 1);
+			}
+			fputs(buffer,temp);
+
+		}
+	}
+	else if(text[0] == 's')
 	{
 		text += 2;
-		char *pattern = strtok(text, delim);
+		pattern = strtok(text, delim);
 		char *replace = strtok(NULL, delim);
 		printf("%s  --  %s\n", pattern, replace);
 		regcomp(&regex, pattern, REG_EXTENDED);
@@ -52,31 +75,6 @@ int main(int argc, char *argv[])
 			fputs(buffer, temp);
 		}
 		regfree(&regex);
-
-	}
-	else if(text[0] == '/')
-	{
-		printf("Delete\n");
-		text += 1;
-		pattern = strtok(text,delim);
-		printf("%s\n", pattern);
-
-		status = regcomp(&regex, pattern, REG_EXTENDED);
-		status = regexec(&regex, buffer, 1, pmatch,0);
-		if(status == 0)
-		{
-			while(status==0)
-			{
-				printf("found\n pos start %d\n pos end %d\n", pmatch[0].rm_so, pmatch[0].rm_eo);
-				printf("%s\n", argv[2]);
-				int start = pmatch[0].rm_so;
-				int len = pmatch[0].rm_eo - pmatch[0].rm_so;
-				char *pos = argv[2]+start;
-				memmove(pos, pos+len, strlen(pos+len)+1);
-				printf("%s\n", argv[2]);
-				status = regexec(&regex, argv[2], 1, pmatch,0);
-			}
-		}
 
 	}
 	else
