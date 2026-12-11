@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <regex.h>
 #include <string.h>
+#include <unistd.h>
 #include "method.h"
 
 int main(int argc, char *argv[])
@@ -23,6 +24,18 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 	
+	fseek(txt,0,SEEK_END);
+	long size = ftell(txt);
+	rewind(txt);
+	
+	char *con = malloc(size+1);
+	int read = fread(con, 1, size, txt);
+	con[read] = '\0';
+	
+	rewind(txt);
+	
+	char *c = con;
+
 	// Создание переменной для строки
 	char buffer[4096];
 	
@@ -44,14 +57,32 @@ int main(int argc, char *argv[])
 		pattern = strtok(text, delim);
 		// Проверка на ошибку регулярного выражения
 		regerr(&regex, pattern, txt);
-		while(fgets(buffer, sizeof(buffer), txt) != NULL)
+		while(*c != '\0')
 		{
+			// Указатель на перенос строки	
+			char *nl = strchr(c,'\n');
+			// Длина строки, если переноса нет, то вычитаем длину от указателя до конца файла
+			int len;
+			if(nl != NULL)
+			{
+				len = nl - c + 1;
+			}
+			else
+			{
+				len = strlen(c);
+			}
+			// Копируем строку в buffer, сдвиг на следующую строку
+			memcpy(buffer, c, len);
+			buffer[len] = '\0';
+			c += len;
+			
 			// Вставляем лишь те строки, которые не совпали с выражением
 			if(regexec(&regex, buffer, 0, NULL, 0) != 0)
 			{
 				fputs(buffer, txt);
 			}
 
+			
 		}
 		// Освобождение памяти под регулярное выражение
 		regfree(&regex);
@@ -70,6 +101,8 @@ int main(int argc, char *argv[])
 		if(count != 3)
 		{
 			printf("Неверная форма команды\n");
+			free(con);
+			fclose(txt);
 			return 1;
 		}
 
@@ -85,8 +118,22 @@ int main(int argc, char *argv[])
 		// Если замена пуста
 		if(replace == NULL)
 		{	// Если строка существует
-			while(fgets(buffer,sizeof(buffer), txt) != NULL)
+			while(*c != '\0')
 			{
+				char *nl = strchr(c, '\n');
+				int len;
+				if(nl != NULL)
+				{
+					len = nl - c + 1;
+				}
+				else
+				{
+					len = strlen(c);
+				}
+				memcpy(buffer, c, len);
+				buffer[len] = '\0';
+				c+=len;
+				
 				// Если есть совпадение с шаблоном
 				while(regexec(&regex, buffer,1,pmatch,0) == 0)
 				{
@@ -106,8 +153,22 @@ int main(int argc, char *argv[])
 		}		
 		else
 		{
-			while(fgets(buffer,sizeof(buffer),txt) != NULL)
+			while(*c != '\0')
 			{
+				char *nl = strchr(c, '\n');
+				int len;
+				if(nl != NULL)
+				{
+					len = nl - c + 1;
+				}
+				else
+				{
+					len = strlen(c);
+				}
+				memcpy(buffer, c, len);
+				buffer[len] = '\0';
+				c += len;
+
 				// Индекс, с которого нужно продолжить поиск шаблона и флаг поиска
 				int pos2 = 0;
 				int flag = 0;
@@ -145,8 +206,21 @@ int main(int argc, char *argv[])
 	else
 	{
 		printf("Неверная форма команды\n");
+		free(con);
+		fclose(txt);
 		return 1;
 	}
+	// Сброс буфера памяти
+	fflush(txt);
+	// Новая длина файла
+	long nsize = ftell(txt);
+	// Обрезка хвоста
+	ftruncate(fileno(txt), nsize);
+	//Освобождение памяти
+	free(con);
+	// Закрытие файла
+	fclose(txt);
 	
+
 	return 0;
 }
