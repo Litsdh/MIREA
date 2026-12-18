@@ -72,6 +72,16 @@ int main(int argc, char *argv[])
 				has_nl = 1;
 				buffer[nread - 1] = '\0';
 			}
+			
+			// Пропуск пустых строк
+			if(buffer[0] != '\0')
+			{
+				if(has_nl)
+				{
+					fputc('\n', txt);
+				}
+				continue;
+			}
 
 			// Вставляем лишь те строки, которые не совпали с выражением
 			if (regexec(&regex, buffer, 0, NULL, 0) != 0)
@@ -131,6 +141,13 @@ int main(int argc, char *argv[])
 					buffer[nread - 1] = '\0';
 				}
 				
+				// Пропуск пустых строк
+				if(buffer[0] == '\0')
+				{
+					fputc('\n', txt);
+					continue;
+				}
+
 				while (regexec(&regex, buffer, 1, pmatch, 0) == 0)
 				{
 					int start = pmatch[0].rm_so;
@@ -150,6 +167,8 @@ int main(int argc, char *argv[])
 				{
 					fputc('\n', txt);
 				}
+				
+				
 			}
 			// Освобождаем скомпилированную стркоу
 			regfree(&regex);
@@ -167,6 +186,12 @@ int main(int argc, char *argv[])
 				{
 					has_nl = 1;
 					buffer[nread - 1] = '\0';
+				}
+
+				if(buffer[0] == '\0')
+				{
+					fputc('\n', txt);
+					continue;
 				}
 				// Индекс, с которого продолжается поиск совпадений
 				int pos2 = 0;
@@ -221,11 +246,12 @@ int main(int argc, char *argv[])
 						pos2++;
 					}
 				}
+				
 				// Запись строки в файл txt
 				fputs(buffer, txt);
 				if (has_nl)
 				{
-					fputc('\n', txt);
+					fputc('\n', txt);	
 				}
 			}
 			regfree(&regex);
