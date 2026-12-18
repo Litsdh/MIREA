@@ -8,10 +8,10 @@ all: $(OBJS)
 	$(CC) -o $(TARGET) $(OBJS)
 
 test: all
-	./$(TARGET) text.txt 's/[0-9]+/N/'
-	./$(TARGET) text.txt '/^DEBUG/d'
-	./$(TARGET) text.txt 's/^/> /'
-	./$(TARGET) text.txt "s/$$/!/"
+	./$(TARGET) text3r.txt 's/[0-9]+/N/'
+	./$(TARGET) text3r.txt '/^DEBUG/d'
+	./$(TARGET) text3r.txt 's/^/> /'
+	./$(TARGET) text3r.txt "s/$$/!/"
 
 clean:
 	rm -f $(OBJS) run

@@ -16,6 +16,9 @@ int regerr(regex_t *regex, char *pattern, FILE *txt)
 		fclose(txt);
 		return 1;
 	}
-
+	else
+	{
+		return 0;
+	}
 
 }
